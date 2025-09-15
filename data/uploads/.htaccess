@@ -1,0 +1,14 @@
+# 禁止執行任何腳本，只允許靜態檔案下載
+<FilesMatch "\.(php|php[0-9]|phtml|pl|cgi|asp|aspx|jsp|sh)$">
+    Deny from all
+</FilesMatch>
+
+# 如果要更嚴謹，可以只允許常見圖片 MIME
+<IfModule mod_headers.c>
+    <FilesMatch "\.(jpe?g|png|gif|webp)$">
+        Header set Content-Type "image/jpeg"
+    </FilesMatch>
+</IfModule>
+
+# 關閉目錄瀏覽
+Options -Indexes
