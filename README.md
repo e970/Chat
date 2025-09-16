@@ -1,6 +1,6 @@
 # 🌟 多功能聊天室系統
 
-支援討論串回復、圖片上傳、多房間的現代化聊天應用
+支援討論串回復、檔案上傳、多房間的現代化聊天應用
 
 ![PHP](https://img.shields.io/badge/PHP-8%2B-blue)
 ![SQLite](https://img.shields.io/badge/SQLite-3-green)
@@ -12,11 +12,18 @@
 ### 💬 討論串功能
 支援針對特定訊息進行回復，形成有組織的討論串結構，讓對話更有條理。
 
-### 🖼️ 圖片上傳
-支援上傳 JPG、PNG、GIF、WebP 格式圖片，自動處理檔案命名和存儲。
+### 🖼️ 圖片與檔案上傳
+支援上傳多種格式：
+- **圖片**: JPG、PNG、GIF、WebP （可點擊放大預覽）
+- **文件**: PDF、ZIP、RAR、7Z、DOC、DOCX、XLS、XLSX、PPT、PPTX、TXT
+- 自動檔案分類和圖標顯示
+- 原始檔名保留和檔案大小顯示
 
 ### 🏠 多房間系統
 支援 0-999 房間號，用戶可以在不同房間間切換，適合不同主題討論。
+
+### 🔗 智能鏈接識別
+自動識別訊息中的 URL 並轉換為可點擊的鏈接，支援在新視窗開啟。
 
 ### 🔐 安全機制
 內建 CSRF 防護、XSS 防護、檔案上傳安全檢查等多重安全機制。
@@ -56,14 +63,23 @@ php -S localhost:8000
 ### 💬 發表訊息
 1. 在「發表訊息」區域填入暱稱
 2. 輸入訊息內容（最多 1000 字）
-3. 可選擇上傳圖片
+3. 可選擇上傳圖片或檔案
 4. 點擊「送出」按鈕發表
+
+### 📎 檔案上傳功能
+- **圖片檔案**: 自動顯示預覽，可點擊放大
+- **其他檔案**: 顯示檔案圖標、原始檔名和大小
+- **下載**: 點擊「下載」按鈕可下載檔案
+- **支援格式**: 
+  - 圖片: jpg, jpeg, png, gif, webp
+  - 文件: pdf, zip, rar, 7z, doc, docx, xls, xlsx, ppt, pptx, txt
 
 ### 🔄 回復討論串
 1. 找到想要回復的訊息
 2. 點擊該訊息下方的「回復」按鈕
 3. 在彈出的表單中填寫回復內容
-4. 點擊「送出回復」或「取消」
+4. 可同時上傳圖片或檔案
+5. 點擊「送出回復」或「取消」
 
 > 💡 **提示**: 回復會顯示在原訊息下方，有縮排效果便於識別
 
@@ -89,10 +105,12 @@ chat-app/
 ├── README.md              # 使用說明文件
 └── data/
     ├── guestbook.sqlite   # SQLite 數據庫檔案
-    └── uploads/           # 上傳圖片存放目錄
+    └── uploads/           # 上傳檔案存放目錄
         ├── 20250915062354_b968af84.png
         ├── 20250915170920_0864ba.jpeg
-        └── ...
+        ├── 20250915181402_359c99.png
+        ├── 20250915215124_e20e0d.jpeg
+        └── ...            # 其他上傳的檔案
 ```
 
 ## 🗃️ 數據庫結構
@@ -110,6 +128,7 @@ chat-app/
 | ip | TEXT | 用戶 IP 地址 |
 | ua | TEXT | 用戶代理字串 |
 | **parent_id** | INTEGER | **父訊息 ID (用於回復功能)** |
+| **file** | TEXT | **檔案路徑和原始檔名** |
 
 ## 🔒 安全機制
 
@@ -120,7 +139,9 @@ chat-app/
 所有輸出都經過 `htmlspecialchars()` 處理，防止腳本注入。
 
 ### 📎 檔案安全
-嚴格檢查上傳檔案類型，防止惡意檔案上傳。
+- 嚴格檢查上傳檔案類型，防止惡意檔案上傳
+- 檔案重命名機制，避免路徑遍歷攻擊
+- 檔案大小限制和格式驗證
 
 ### 🗂️ SQL 注入防護
 使用 PDO 預處理語句，防止 SQL 注入攻擊。
@@ -136,10 +157,10 @@ chmod 666 data/guestbook.sqlite
 ```
 確保 Web 伺服器有寫入 data 目錄和數據庫檔案的權限。
 
-### Q: 圖片上傳失敗
+### Q: 檔案上傳失敗
 
 **可能原因：**
-- 檔案格式不支援（只支援 jpg, jpeg, png, gif, webp）
+- 檔案格式不支援
 - uploads 目錄沒有寫入權限
 - 檔案大小超過 PHP 限制
 
@@ -148,31 +169,31 @@ chmod 666 data/guestbook.sqlite
 chmod 777 data/uploads/
 ```
 
+檢查 PHP 設定：
+```bash
+php -i | grep -E "(upload_max_filesize|post_max_size|max_file_uploads)"
+```
+
+### Q: 出現「no such column: parent_id」或「no such column: file」錯誤
+
+**解決方案：**
+應用程式會自動檢測並添加缺失的欄位。如果仍有問題，可手動執行：
+
+```sql
+ALTER TABLE messages ADD COLUMN parent_id INTEGER DEFAULT NULL;
+ALTER TABLE messages ADD COLUMN file TEXT DEFAULT NULL;
+```
+
 ### Q: 如何備份數據
 
 **備份方法：**
 1. 複製整個 `data/` 目錄
 2. 特別注意備份 `guestbook.sqlite` 檔案
-3. 同時備份 `uploads/` 目錄中的圖片
+3. 同時備份 `uploads/` 目錄中的所有檔案
 
 ```bash
 cp -r data/ backup_$(date +%Y%m%d)/
 ```
-
-### Q: 出現「no such column: parent_id」錯誤
-
-**解決方案：**
-這表示您的數據庫是舊版本，需要更新結構：
-
-1. 刪除現有數據庫（如果不需要保留數據）：
-   ```bash
-   rm data/guestbook.sqlite
-   ```
-
-2. 或者手動添加欄位（保留現有數據）：
-   ```sql
-   ALTER TABLE messages ADD COLUMN parent_id INTEGER DEFAULT NULL;
-   ```
 
 ## 🔧 開發說明
 
@@ -185,16 +206,28 @@ cp -r data/ backup_$(date +%Y%m%d)/
 ### 核心特性
 - 響應式設計，支援行動裝置
 - 即時表單驗證
-- 圖片自動壓縮和重命名
+- 檔案自動分類和重命名
 - 分頁機制
 - 討論串樹狀結構
+- 智能URL鏈接識別
+- 圖片Modal預覽功能
 
-### API 端點
-- `POST /` - 發表新訊息或回復
-- `GET /?room={id}` - 切換房間
-- `GET /admin.php` - 管理介面
+### 新功能 (v1.1.0)
+- ✨ 支援多種檔案格式上傳
+- 🔗 自動URL鏈接轉換
+- 🖼️ 圖片點擊放大功能
+- 📁 檔案圖標和大小顯示
+- 🎨 改進檔案附件UI設計
 
 ## 📋 版本資訊
+
+### v1.1.0 (2025-09-15)
+- ✨ 新增多種檔案格式上傳支援 (PDF, ZIP, RAR, DOC 等)
+- 🔗 自動識別並轉換URL為可點擊鏈接
+- 🖼️ 圖片點擊Modal放大預覽功能
+- 📁 檔案附件圖標和大小顯示
+- 🎨 改進檔案附件UI設計
+- 🔧 數據庫結構自動遷移功能
 
 ### v1.0.0 (2025-09-15)
 - ✨ 新增討論串回復功能
@@ -227,9 +260,15 @@ cp -r data/ backup_$(date +%Y%m%d)/
 
 現在您已經了解了所有功能，快去體驗這個功能豐富的聊天室系統吧！
 
-如有任何問題或建議，歡迎提出 Issue 或 Pull Request。
+主要特色：
+- 💬 支援討論串回復
+- 📎 多種檔案格式上傳
+- 🖼️ 圖片點擊放大預覽  
+- 🔗 智能URL鏈接識別
+- 🏠 多房間系統
+- 📱 完全響應式設計
 
-**聯絡方式**: [在此添加您的聯絡資訊]
+如有任何問題或建議，歡迎提出 Issue 或 Pull Request。
 
 ---
 
