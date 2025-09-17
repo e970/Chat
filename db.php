@@ -41,6 +41,12 @@ try {
     $pdo->exec("ALTER TABLE messages ADD COLUMN file TEXT DEFAULT NULL");
 }
 
+try {
+    $pdo->query("SELECT updated_at FROM messages LIMIT 1");
+} catch (PDOException $e) {
+    $pdo->exec("ALTER TABLE messages ADD COLUMN updated_at TEXT DEFAULT NULL");
+}
+
 function e(string $s): string { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }
 
 function autolink(string $text): string {

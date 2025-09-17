@@ -166,11 +166,14 @@ if($rows) {
   <a class="navbar-brand" href="index.php">留言板</a>
   <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nv"><span class="navbar-toggler-icon"></span></button>
   <div class="collapse navbar-collapse" id="nv">
-   <form class="d-flex ms-auto" method="get">
-     <input type="number" name="room" min="0" max="999" value="<?=$room?>" class="form-control form-control-sm me-2">
-     <button class="btn btn-outline-light btn-sm">切換</button>
-   </form>
-   <a class="btn btn-sm btn-outline-light ms-2" href="admin.php">管理</a>
+   <div class="d-flex ms-auto align-items-center">
+     <form class="d-flex me-2" method="get">
+       <input type="number" name="room" min="0" max="999" value="<?=$room?>" 
+              class="form-control form-control-sm me-2" style="width: 100px;">
+       <button class="btn btn-outline-light btn-sm">切換</button>
+     </form>
+     <a class="btn btn-sm btn-outline-light" href="admin.php">管理</a>
+   </div>
   </div>
  </div>
 </nav>
@@ -211,10 +214,23 @@ if($rows) {
    <div class="card-body">
     <div class="d-flex justify-content-between">
       <strong><?=e($r['name'])?></strong>
-      <small class="text-muted"><?=e($r['created_at'])?></small>
+      <div class="text-end">
+        <small class="text-muted"><?=e($r['created_at'])?></small>
+        <?php if($r['updated_at']):?><br><small class="text-warning">(已編輯: <?=e($r['updated_at'])?>)</small><?php endif;?>
+      </div>
     </div>
     <?php if($r['content']):?><p><?=nl2br(autolink($r['content']))?></p><?php endif;?>
-    <?php if($r['image']):?><img src="<?=e($r['image'])?>" class="img-fluid rounded chat-img clickable-image" data-bs-toggle="modal" data-bs-target="#imageModal" data-image-src="<?=e($r['image'])?>" style="cursor: pointer;"><?php endif;?>
+    <?php if($r['image']):?>
+      <?php 
+        $imageSize = file_exists(__DIR__.'/'.$r['image']) ? filesize(__DIR__.'/'.$r['image']) : 0;
+      ?>
+      <div class="mb-2">
+        <img src="<?=e($r['image'])?>" class="img-fluid rounded chat-img clickable-image" data-bs-toggle="modal" data-bs-target="#imageModal" data-image-src="<?=e($r['image'])?>" style="cursor: pointer;">
+        <div class="mt-1">
+          <small class="text-muted">圖片大小: <?=formatFileSize($imageSize)?></small>
+        </div>
+      </div>
+    <?php endif;?>
     <?php if($r['file']):?>
       <?php 
         $fileParts = explode('|', $r['file']);
@@ -284,10 +300,23 @@ if($rows) {
          <div class="card-body border-top bg-light">
            <div class="d-flex justify-content-between">
              <strong class="text-primary">↳ <?=e($reply['name'])?></strong>
-             <small class="text-muted"><?=e($reply['created_at'])?></small>
+             <div class="text-end">
+               <small class="text-muted"><?=e($reply['created_at'])?></small>
+               <?php if($reply['updated_at']):?><br><small class="text-warning">(已編輯: <?=e($reply['updated_at'])?>)</small><?php endif;?>
+             </div>
            </div>
            <?php if($reply['content']):?><p class="mb-1"><?=nl2br(autolink($reply['content']))?></p><?php endif;?>
-           <?php if($reply['image']):?><img src="<?=e($reply['image'])?>" class="img-fluid rounded chat-img clickable-image" data-bs-toggle="modal" data-bs-target="#imageModal" data-image-src="<?=e($reply['image'])?>" style="cursor: pointer;"><?php endif;?>
+           <?php if($reply['image']):?>
+             <?php 
+               $replyImageSize = file_exists(__DIR__.'/'.$reply['image']) ? filesize(__DIR__.'/'.$reply['image']) : 0;
+             ?>
+             <div class="mb-1">
+               <img src="<?=e($reply['image'])?>" class="img-fluid rounded chat-img clickable-image" data-bs-toggle="modal" data-bs-target="#imageModal" data-image-src="<?=e($reply['image'])?>" style="cursor: pointer;">
+               <div class="mt-1">
+                 <small class="text-muted">圖片大小: <?=formatFileSize($replyImageSize)?></small>
+               </div>
+             </div>
+           <?php endif;?>
            <?php if($reply['file']):?>
              <?php 
                $fileParts = explode('|', $reply['file']);
